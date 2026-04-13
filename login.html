@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login — Shree Bag Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Segoe UI',sans-serif}
+.card{background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;padding:2.5rem;width:380px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.logo{text-align:center;margin-bottom:2rem}
+.logo-icon{font-size:3rem;margin-bottom:.5rem}
+.logo h1{color:#6366f1;font-size:1.4rem;font-weight:700}
+.logo p{color:#64748b;font-size:.85rem;margin-top:.25rem}
+label{display:block;color:#475569;font-size:.8rem;font-weight:600;letter-spacing:.05em;margin-bottom:.5rem;text-transform:uppercase}
+input{width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:.75rem 1rem;color:#0f172a;font-size:.95rem;outline:none;transition:border-color .2s;margin-bottom:1.25rem}
+input:focus{border-color:#6366f1}
+button{width:100%;background:#6366f1;color:white;border:none;border-radius:10px;padding:.875rem;font-size:.95rem;font-weight:600;cursor:pointer;transition:background .2s}
+button:hover{background:#818cf8}
+.error{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);color:#dc2626;padding:.75rem 1rem;border-radius:10px;font-size:.85rem;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🛍️</div>
+    <h1>Shree Bag Store</h1>
+    <p>AI Calling Agent Dashboard</p>
+  </div>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="POST">
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Enter dashboard password" autofocus>
+    <button type="submit">Login →</button>
+  </form>
+</div>
+</body>
+</html>

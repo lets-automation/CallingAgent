@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shree Bag Store — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f9;--surface:#ffffff;--card:#ffffff;--border:#e2e8f0;
+  --accent:#6366f1;--accent2:#818cf8;--green:#16a34a;--red:#dc2626;
+  --blue:#2563eb;--yellow:#ca8a04;--purple:#7c3aed;
+  --text:#0f172a;--muted:#64748b;--muted2:#475569;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;height:100vh;overflow:hidden}
+
+/* ── Sidebar ── */
+#sidebar{width:220px;background:#1e1b4b;border-right:none;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.sidebar-logo .icon{background:var(--accent);width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sidebar-logo h1{font-size:.85rem;font-weight:700;line-height:1.2;color:#ffffff}
+.sidebar-logo p{font-size:.65rem;color:#a5b4fc;margin-top:1px}
+nav{flex:1;padding:.75rem .5rem;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.6rem .75rem;border-radius:9px;cursor:pointer;color:#a5b4fc;font-size:.83rem;font-weight:500;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#ffffff}
+.nav-item.active{background:rgba(99,102,241,.25);color:#ffffff}
+.nav-item .ni{font-size:16px;flex-shrink:0}
+.nav-section{font-size:.65rem;font-weight:600;letter-spacing:.1em;color:#6d7fcc;text-transform:uppercase;padding:.75rem .75rem .25rem;margin-top:.25rem}
+.sidebar-bottom{padding:.75rem .5rem;border-top:1px solid rgba(255,255,255,.1)}
+
+/* ── Main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:#ffffff;border-bottom:1px solid #e2e8f0;padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.topbar-title{font-size:1rem;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:.75rem}
+.live-badge{display:flex;align-items:center;gap:5px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green);padding:4px 10px;border-radius:99px;font-size:.7rem;font-weight:600}
+.live-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+#content{flex:1;overflow-y:auto;padding:1.5rem}
+
+/* ── Cards ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:1.25rem;position:relative;overflow:hidden;transition:transform .15s;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.stat-card:hover{transform:translateY(-1px)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;border-radius:14px 14px 0 0}
+.stat-card.orange::after{background:#6366f1}
+.stat-card.green::after{background:var(--green)}
+.stat-card.blue::after{background:var(--blue)}
+.stat-card.red::after{background:var(--red)}
+.stat-card.yellow::after{background:var(--yellow)}
+.stat-card.purple::after{background:var(--purple)}
+.stat-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:.6rem}
+.stat-value{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1}
+.stat-sub{font-size:.75rem;color:var(--muted);margin-top:.35rem}
+.stat-icon{position:absolute;right:1rem;top:1rem;font-size:1.6rem;opacity:.12}
+
+/* ── Panel ── */
+.panel{background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.panel-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.panel-title{font-size:.875rem;font-weight:600}
+.panel-body{padding:1.25rem}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:.6rem 1rem;font-weight:600;border-bottom:1px solid var(--border)}
+td{padding:.8rem 1rem;border-bottom:1px solid rgba(42,45,62,.5)}
+tr:hover td{background:rgba(99,102,241,.04)}
+tr:last-child td{border-bottom:none}
+.cb{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:600;letter-spacing:.03em}
+.badge-green{background:rgba(34,197,94,.12);color:#4ade80}
+.badge-orange{background:rgba(249,115,22,.12);color:#fb923c}
+.badge-blue{background:rgba(59,130,246,.12);color:#60a5fa}
+.badge-red{background:rgba(239,68,68,.12);color:#f87171}
+.badge-gray{background:rgba(100,116,139,.12);color:#94a3b8}
+.badge-yellow{background:rgba(234,179,8,.12);color:#fbbf24}
+.badge-purple{background:rgba(168,85,247,.12);color:#c084fc}
+
+/* ── Buttons ── */
+.btn{padding:.5rem 1.1rem;border-radius:9px;border:none;cursor:pointer;font-family:inherit;font-size:.8rem;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#6366f1;color:#fff}.btn-primary:hover{background:#818cf8}
+.btn-danger{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.2)}.btn-danger:hover{background:rgba(239,68,68,.2)}
+.btn-secondary{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0}.btn-secondary:hover{background:#e2e8f0}
+.btn-ghost{background:transparent;color:#475569;border:1px solid #e2e8f0}.btn-ghost:hover{background:#f1f5f9;color:#0f172a}
+.btn-green{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.2)}.btn-green:hover{background:rgba(34,197,94,.2)}
+.btn-sm{padding:.35rem .8rem;font-size:.75rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── Form inputs ── */
+.input{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:.55rem .9rem;color:#0f172a;font-family:inherit;font-size:.83rem;outline:none;transition:border-color .15s}
+.input:focus{border-color:var(--accent)}
+.input::placeholder{color:var(--muted)}
+select.input option{background:var(--surface)}
+.input-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:2rem;width:420px;max-width:95vw;animation:fadeUp .2s ease;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.modal p{font-size:.85rem;color:var(--muted2);margin-bottom:1.5rem;line-height:1.6}
+.modal-actions{display:flex;gap:.75rem;justify-content:flex-end}
+
+/* ── Chat bubbles ── */
+.chat-wrap{max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:.75rem;padding:.5rem 0}
+.bubble{max-width:75%;padding:.65rem 1rem;border-radius:14px;font-size:.82rem;line-height:1.5}
+.bubble.agent{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.15);color:#fed7aa;align-self:flex-start;border-bottom-left-radius:4px}
+.bubble.user{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.15);color:#bfdbfe;align-self:flex-end;border-bottom-right-radius:4px}
+.bubble-time{font-size:.65rem;color:var(--muted);margin-top:.25rem}
+.conv-item{padding:.875rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;display:flex;align-items:center;gap:.75rem}
+.conv-item:hover{background:rgba(255,255,255,.02)}
+.conv-item.selected{background:rgba(249,115,22,.07)}
+
+/* ── Charts ── */
+.chart-bar{height:8px;border-radius:4px;background:rgba(249,115,22,.15);overflow:hidden;margin:.25rem 0}
+.chart-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .6s ease}
+.mini-stat{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--border)}
+.mini-stat:last-child{border-bottom:none}
+
+/* ── Alerts ── */
+.alert{padding:.75rem 1rem;border-radius:10px;font-size:.82rem;margin-bottom:1rem;animation:fadeUp .2s}
+.alert-s{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:#4ade80}
+.alert-e{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#f87171}
+
+/* ── Toggle ── */
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#374151;border-radius:24px;cursor:pointer;transition:.3s}
+.slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.slider{background:var(--accent)}
+.toggle input:checked+.slider:before{transform:translateX(18px)}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.4}
+
+/* ── Settings section ── */
+.settings-section{margin-bottom:1.5rem}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:.875rem 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:.875rem;font-weight:500}
+.settings-desc{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.danger-zone{background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.15);border-radius:12px;padding:1.25rem;margin-top:1rem}
+.danger-zone h3{color:#f87171;font-size:.875rem;font-weight:700;margin-bottom:.75rem}
+.danger-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <div class="icon">🛍️</div>
+    <div>
+      <h1>Shree Bag Store</h1>
+      <p>AI Calling Agent</p>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="showPage('dashboard')"><span class="ni">📊</span> Dashboard</button>
+    <button class="nav-item" onclick="showPage('calls')"><span class="ni">📞</span> Calls</button>
+    <button class="nav-item" onclick="showPage('conversations')"><span class="ni">💬</span> Conversations</button>
+    <button class="nav-item" onclick="showPage('appointments')"><span class="ni">📅</span> Appointments</button>
+    <button class="nav-item" onclick="showPage('customers')"><span class="ni">👥</span> Customers</button>
+    <div class="nav-section">Config</div>
+    <button class="nav-item" onclick="showPage('products')"><span class="ni">🛍️</span> Products</button>
+    <button class="nav-item" onclick="showPage('settings')"><span class="ni">⚙️</span> Settings</button>
+    <button class="nav-item" onclick="showPage('voice')"><span class="ni">🔊</span> Voice</button>
+    <button class="nav-item" onclick="showPage('data')"><span class="ni">🗑️</span> Data Mgmt</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <button class="nav-item" onclick="location.href='/logout'"><span class="ni">🚪</span> Logout</button>
+  </div>
+</div>
+
+<!-- ── Main ── -->
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div id="globalAlert" style="display:none"></div>
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadCurrentPage()">↻ Refresh</button>
+    </div>
+  </div>
+  <div id="content">
+    <!-- Pages rendered here by JS -->
+  </div>
+</div>
+
+<!-- ── Confirm Modal ── -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">Confirm Delete</h3>
+    <p id="confirmMsg">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Appointment Modal ── -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal" style="width:480px">
+    <h3>Edit Appointment</h3>
+    <div style="display:flex;flex-direction:column;gap:.75rem;margin:1rem 0 1.5rem">
+      <input class="input" id="editName" placeholder="Customer Name" style="width:100%">
+      <input class="input" id="editPhone" placeholder="Phone Number" style="width:100%">
+      <input class="input" id="editDate" type="date" style="width:100%">
+      <input class="input" id="editTime" type="time" style="width:100%">
+      <input class="input" id="editNotes" placeholder="Notes (optional)" style="width:100%">
+      <input type="hidden" id="editId">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAppointment()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentPage = 'dashboard';
+let selectedCalls = new Set();
+let selectedConvs = new Set();
+let selectedAppts = new Set();
+let selectedCusts = new Set();
+let currentConvSid = null;
+let allCalls = [], allConvs = [], allAppts = [], allCusts = [];
+let stats = {};
+
+// ── API helpers ───────────────────────────────────────────────────────────────
+const api = {
+  get:    (url)       => fetch(url).then(checkJson),
+  post:   (url, data) => fetch(url, {method:'POST',   headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(checkJson),
+  put:    (url, data) => fetch(url, {method:'PUT',    headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}).then(checkJson),
+  delete: (url, data) => fetch(url, {method:'DELETE', headers:{'Content-Type':'application/json'}, body: data ? JSON.stringify(data) : undefined}).then(checkJson),
+};
+async function checkJson(r) {
+  const ct = r.headers.get('content-type') || '';
+  if (!ct.includes('json')) throw new Error(`Server error: ${r.status}`);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+  return d;
+}
+
+function showAlert(msg, type='s') {
+  const el = document.getElementById('globalAlert');
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3500);
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+const pageTitles = {
+  products:'Product Inventory',
+  dashboard:'Dashboard', calls:'Call Management', conversations:'AI Conversations',
+  appointments:'Appointments', customers:'Customer Database',
+  settings:'Agent Settings', voice:'Voice Settings', data:'Data Management'
+};
+
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => {
+    if (b.textContent.toLowerCase().includes(page.toLowerCase().slice(0,4))) b.classList.add('active');
+  });
+  document.getElementById('pageTitle').textContent = pageTitles[page] || page;
+  loadCurrentPage();
+}
+
+function loadCurrentPage() {
+  const pages = {
+    dashboard:renderDashboard, calls:renderCalls, conversations:renderConversations,
+    appointments:renderAppointments, customers:renderCustomers,
+    products:renderProducts, settings:renderSettings, voice:renderVoice, data:renderData,
+  };
+  (pages[currentPage] || renderDashboard)();
+}
+
+// ── DASHBOARD PAGE ────────────────────────────────────────────────────────────
+async function renderDashboard() {
+  document.getElementById('content').innerHTML = `<div style="color:var(--muted);text-align:center;padding:2rem">Loading...</div>`;
+  try {
+    stats = await api.get('/api/stats');
+    const calls7 = await api.get('/api/calls?filter=week');
+    allCalls = calls7.calls || [];
+
+    const byDay = {};
+    allCalls.forEach(c => {
+      const d = (c.created_at||'').slice(0,10);
+      if (d) byDay[d] = (byDay[d]||0) + 1;
+    });
+    const days = Object.entries(byDay).slice(-7).sort();
+    const maxCalls = Math.max(...days.map(d=>d[1]), 1);
+
+    document.getElementById('content').innerHTML = `
+<div class="stats-grid">
+  <div class="stat-card orange"><div class="stat-icon">📞</div><div class="stat-label">Today's Calls</div><div class="stat-value">${stats.today_calls}</div><div class="stat-sub">${stats.week_calls} this week</div></div>
+  <div class="stat-card green"><div class="stat-icon">📅</div><div class="stat-label">Appointments</div><div class="stat-value">${stats.total_appts}</div><div class="stat-sub">${stats.today_appts} today</div></div>
+  <div class="stat-card blue"><div class="stat-icon">✅</div><div class="stat-label">Completed</div><div class="stat-value">${stats.completed}</div><div class="stat-sub">${stats.conversion_rate}% conversion</div></div>
+  <div class="stat-card red"><div class="stat-icon">❌</div><div class="stat-label">Missed</div><div class="stat-value">${stats.missed}</div><div class="stat-sub">No answer / busy</div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:1.25rem">
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">📈 Calls — Last 7 Days</div></div>
+    <div class="panel-body">
+      ${days.length ? days.map(([d,n])=>`
+        <div style="margin-bottom:.6rem">
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted2);margin-bottom:.3rem">
+            <span>${d}</span><span>${n} calls</span>
+          </div>
+          <div class="chart-bar"><div class="chart-fill" style="width:${(n/maxCalls*100).toFixed(0)}%"></div></div>
+        </div>`).join('') : '<div class="empty"><div class="empty-icon">📊</div>No data yet</div>'}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title">📊 Quick Stats</div></div>
+    <div class="panel-body">
+      <div class="mini-stat"><span style="font-size:.82rem">Total Calls</span><span class="badge badge-orange">${stats.total_calls}</span></div>
+      <div class="mini-stat"><span style="font-size:.82rem">Customers</span><span class="badge badge-blue">${stats.total_customers}</span></div>
+      <div class="mini-stat"><span style="font-size:.82rem">Conversion Rate</span><span class="badge badge-green">${stats.conversion_rate}%</span></div>
+      <div class="mini-stat"><span style="font-size:.82rem">Campaign</span>
+        <span class="badge ${stats.campaign_running?'badge-green':'badge-gray'}">${stats.campaign_running?'Running':'Stopped'}</span>
+      </div>
+    </div>
+    <div style="padding:.75rem 1.25rem;border-top:1px solid var(--border);display:flex;gap:.5rem">
+      <button class="btn btn-primary btn-sm" onclick="startCampaign()">▶ Start Campaign</button>
+      <button class="btn btn-danger btn-sm" onclick="stopCampaign()">⏹ Stop</button>
+    </div>
+  </div>
+</div>`;
+  } catch(e) {
+    document.getElementById('content').innerHTML = `<div class="alert alert-e">Error: ${e.message}</div>`;
+  }
+}
+
+async function startCampaign() {
+  try { await api.post('/outbound/start-campaign',{limit:100}); showAlert('Campaign started!'); renderDashboard(); }
+  catch(e){ showAlert(e.message,'e'); }
+}
+async function stopCampaign() {
+  try { await api.post('/outbound/stop-campaign',{}); showAlert('Campaign stopped.'); renderDashboard(); }
+  catch(e){ showAlert(e.message,'e'); }
+}
+
+// ── CALLS PAGE ────────────────────────────────────────────────────────────────
+async function renderCalls() {
+  document.getElementById('content').innerHTML = `<div style="color:var(--muted);text-align:center;padding:2rem">Loading...</div>`;
+  try {
+    const filter = (document.getElementById('callFilter')||{}).value || 'all';
+    const dir    = (document.getElementById('callDir')||{}).value   || 'all';
+    const data   = await api.get(`/api/calls?filter=${filter}&direction=${dir}`);
+    allCalls     = data.calls || [];
+    selectedCalls.clear();
+
+    document.getElementById('content').innerHTML = `
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-title">📞 All Calls (${allCalls.length})</div>
+    <div class="input-row">
+      <select class="input" id="callFilter" onchange="renderCalls()" style="min-width:120px">
+        <option value="all">All Time</option>
+        <option value="today">Today</option>
+        <option value="week">Last 7 Days</option>
+      </select>
+      <select class="input" id="callDir" onchange="renderCalls()" style="min-width:130px">
+        <option value="all">All Types</option>
+        <option value="inbound">Inbound</option>
+        <option value="outbound">Outbound</option>
+      </select>
+      <button class="btn btn-danger btn-sm" id="bulkDelCallsBtn" style="display:none" onclick="bulkDeleteCalls()">🗑 Delete Selected</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteAll('calls','DELETE ALL calls?','This will permanently delete all call records.',deleteAllCalls)">🗑 Delete All</button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr>
+      <th><input type="checkbox" class="cb" id="callSelectAll" onchange="toggleAllCalls(this.checked)"></th>
+      <th>Phone</th><th>Type</th><th>Status</th><th>Duration</th><th>Date & Time</th><th>Actions</th>
+    </tr></thead>
+    <tbody id="callsTbody">
+      ${allCalls.length ? allCalls.map(c => `
+      <tr id="call-${c.id}">
+        <td><input type="checkbox" class="cb" onchange="toggleCall(${c.id},this.checked)"></td>
+        <td style="font-family:monospace;font-size:.78rem">${c.customer_phone||'—'}</td>
+        <td><span class="badge ${c.direction==='inbound'?'badge-blue':'badge-orange'}">${c.direction||'—'}</span></td>
+        <td><span class="badge ${statusBadge(c.status)}">${c.status||'—'}</span></td>
+        <td style="color:var(--muted2)">${c.duration ? c.duration+'s' : '—'}</td>
+        <td style="color:var(--muted2);font-size:.75rem">${formatDT(c.created_at)}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteCall(${c.id})">🗑</button></td>
+      </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><div class="empty-icon">📞</div>No calls found</div></td></tr>'}
+    </tbody>
+  </table>
+  </div>
+</div>`;
+  } catch(e) {
+    document.getElementById('content').innerHTML = `<div class="alert alert-e">Error: ${e.message}</div>`;
+  }
+}
+
+function toggleAllCalls(checked) {
+  document.querySelectorAll('#callsTbody input[type=checkbox]').forEach(cb => {
+    cb.checked = checked;
+    const id = parseInt(cb.closest('tr').id.replace('call-',''));
+    checked ? selectedCalls.add(id) : selectedCalls.delete(id);
+  });
+  document.getElementById('bulkDelCallsBtn').style.display = selectedCalls.size ? 'inline-flex' : 'none';
+}
+function toggleCall(id, checked) {
+  checked ? selectedCalls.add(id) : selectedCalls.delete(id);
+  document.getElementById('bulkDelCallsBtn').style.display = selectedCalls.size ? 'inline-flex' : 'none';
+}
+async function deleteCall(id) {
+  confirmDeleteAll('','Delete this call?','',async ()=>{
+    await api.delete(`/api/calls/${id}`);
+    document.getElementById(`call-${id}`)?.remove();
+    showAlert('Call deleted');
+  });
+}
+async function bulkDeleteCalls() {
+  const ids = [...selectedCalls];
+  confirmDeleteAll('',`Delete ${ids.length} calls?`,'',async()=>{
+    await api.delete('/api/calls/bulk',{ids});
+    showAlert(`${ids.length} calls deleted`);
+    renderCalls();
+  });
+}
+async function deleteAllCalls() {
+  await api.delete('/api/calls/all');
+  showAlert('All calls deleted');
+  renderCalls();
+}
+
+// ── CONVERSATIONS PAGE ────────────────────────────────────────────────────────
+async function renderConversations() {
+  const search = (document.getElementById('convSearch')||{}).value || '';
+  const data   = await api.get(`/api/conversations?search=${encodeURIComponent(search)}`);
+  allConvs     = data.conversations || [];
+  selectedConvs.clear();
+
+  document.getElementById('content').innerHTML = `
+<div style="display:grid;grid-template-columns:300px 1fr;gap:1.25rem;height:calc(100vh - 130px)">
+  <div class="panel" style="display:flex;flex-direction:column;overflow:hidden">
+    <div class="panel-head" style="flex-shrink:0">
+      <div class="panel-title">💬 Conversations (${allConvs.length})</div>
+    </div>
+    <div style="padding:.75rem;border-bottom:1px solid var(--border);flex-shrink:0">
+      <input class="input" id="convSearch" placeholder="Search by phone..." style="width:100%" oninput="renderConversations()" value="${search}">
+    </div>
+    <div style="flex-shrink:0;padding:.5rem .75rem;border-bottom:1px solid var(--border);display:flex;gap:.4rem">
+      <button class="btn btn-danger btn-sm" id="bulkDelConvBtn" style="display:none" onclick="bulkDeleteConvs()">🗑 Delete Selected</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteAll('convs','Delete ALL conversations?','',deleteAllConvs)">🗑 All</button>
+    </div>
+    <div style="overflow-y:auto;flex:1">
+      ${allConvs.length ? allConvs.map(c=>`
+      <div class="conv-item ${currentConvSid===c.call_sid?'selected':''}" id="conv-${c.call_sid}" onclick="showConv('${c.call_sid}')">
+        <input type="checkbox" class="cb" style="margin-right:.5rem" onclick="event.stopPropagation();toggleConv('${c.call_sid}',this.checked)">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:.8rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.customer_phone||'—'}</div>
+          <div style="font-size:.7rem;color:var(--muted);margin-top:.2rem">${formatDT(c.updated_at)}</div>
+          <div style="font-size:.7rem;color:var(--muted2);margin-top:.1rem">${c.stage||'—'} • ${(c.conversation_history||[]).length} msgs</div>
+        </div>
+        <button class="btn btn-danger btn-sm" style="flex-shrink:0;padding:.2rem .5rem;font-size:.65rem" onclick="event.stopPropagation();deleteConv('${c.call_sid}')">🗑</button>
+      </div>`).join('') : '<div class="empty"><div class="empty-icon">💬</div>No conversations</div>'}
+    </div>
+  </div>
+
+  <div class="panel" style="display:flex;flex-direction:column;overflow:hidden" id="chatPanel">
+    <div class="panel-head" style="flex-shrink:0">
+      <div class="panel-title" id="chatTitle">Select a conversation</div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:1.25rem" id="chatBody">
+      <div class="empty"><div class="empty-icon">💬</div>Select a conversation from the left</div>
+    </div>
+  </div>
+</div>`;
+
+  if (currentConvSid) showConv(currentConvSid);
+}
+
+function showConv(sid) {
+  currentConvSid = sid;
+  const conv = allConvs.find(c=>c.call_sid===sid);
+  if (!conv) return;
+  document.querySelectorAll('.conv-item').forEach(el=>el.classList.remove('selected'));
+  document.getElementById(`conv-${sid}`)?.classList.add('selected');
+  document.getElementById('chatTitle').textContent = `${conv.customer_phone} — ${formatDT(conv.updated_at)}`;
+  const msgs = conv.conversation_history || [];
+  document.getElementById('chatBody').innerHTML = msgs.length ?
+    msgs.map(m=>`
+      <div style="display:flex;flex-direction:column;align-items:${m.role==='assistant'?'flex-start':'flex-end'};margin-bottom:.75rem">
+        <div class="bubble ${m.role==='assistant'?'agent':'user'}">${m.content||''}</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem;padding:0 .25rem">${m.role==='assistant'?'🤖 Priya':'👤 Customer'}</div>
+      </div>`).join('') :
+    '<div class="empty"><div class="empty-icon">💬</div>No messages</div>';
+}
+
+function toggleConv(sid,checked) {
+  checked ? selectedConvs.add(sid) : selectedConvs.delete(sid);
+  document.getElementById('bulkDelConvBtn').style.display = selectedConvs.size ? 'inline-flex' : 'none';
+}
+async function deleteConv(sid) {
+  confirmDeleteAll('','Delete this conversation?','',async()=>{
+    await api.delete(`/api/conversations/${sid}`);
+    if (currentConvSid===sid) { currentConvSid=null; }
+    showAlert('Deleted'); renderConversations();
+  });
+}
+async function bulkDeleteConvs() {
+  const sids=[...selectedConvs];
+  confirmDeleteAll('',`Delete ${sids.length} conversations?`,'',async()=>{
+    await api.delete('/api/conversations/bulk',{sids});
+    showAlert(`${sids.length} deleted`); renderConversations();
+  });
+}
+async function deleteAllConvs() {
+  await api.delete('/api/conversations/all');
+  showAlert('All conversations deleted'); renderConversations();
+}
+
+// ── APPOINTMENTS PAGE ─────────────────────────────────────────────────────────
+async function renderAppointments() {
+  const dateFilter = (document.getElementById('apptDate')||{}).value || '';
+  const data  = await api.get(`/api/appointments?date=${dateFilter}`);
+  allAppts    = data.appointments || [];
+  selectedAppts.clear();
+
+  document.getElementById('content').innerHTML = `
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-title">📅 Appointments (${allAppts.length})</div>
+    <div class="input-row">
+      <input type="date" class="input" id="apptDate" onchange="renderAppointments()" value="${dateFilter}">
+      <button class="btn btn-danger btn-sm" id="bulkDelApptBtn" style="display:none" onclick="bulkDeleteAppts()">🗑 Delete Selected</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteAll('','Delete ALL appointments?','',deleteAllAppts)">🗑 Delete All</button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr>
+      <th><input type="checkbox" class="cb" onchange="toggleAllAppts(this.checked)"></th>
+      <th>Name</th><th>Phone</th><th>Date</th><th>Time</th><th>Notes</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+      ${allAppts.length ? allAppts.map(a=>`
+      <tr id="appt-${a.id}">
+        <td><input type="checkbox" class="cb" onchange="toggleAppt(${a.id},this.checked)"></td>
+        <td style="font-weight:500">${a.customer_name||'—'}</td>
+        <td style="font-family:monospace;font-size:.78rem">${a.customer_phone||'—'}</td>
+        <td><span class="badge badge-blue">${a.appointment_date||'—'}</span></td>
+        <td><span class="badge badge-green">${fmtTime(a.appointment_time)}</span></td>
+        <td style="color:var(--muted2);font-size:.78rem">${a.notes||'—'}</td>
+        <td style="display:flex;gap:.4rem">
+          <button class="btn btn-ghost btn-sm" onclick="editAppt(${a.id})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAppt(${a.id})">🗑</button>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><div class="empty-icon">📅</div>No appointments</div></td></tr>'}
+    </tbody>
+  </table>
+  </div>
+</div>`;
+}
+
+function fmtTime(t) {
+  if (!t) return '—';
+  try {
+    const h = parseInt(t.split(':')[0]);
+    const h12 = h%12||12;
+    const p = h<12?'AM':'PM';
+    return `${h12}:00 ${p}`;
+  } catch { return t; }
+}
+
+function toggleAllAppts(checked) {
+  document.querySelectorAll('[id^="appt-"] input[type=checkbox]').forEach(cb=>{
+    cb.checked=checked;
+    const id=parseInt(cb.closest('tr').id.replace('appt-',''));
+    checked?selectedAppts.add(id):selectedAppts.delete(id);
+  });
+  document.getElementById('bulkDelApptBtn').style.display=selectedAppts.size?'inline-flex':'none';
+}
+function toggleAppt(id,checked) {
+  checked?selectedAppts.add(id):selectedAppts.delete(id);
+  document.getElementById('bulkDelApptBtn').style.display=selectedAppts.size?'inline-flex':'none';
+}
+
+function editAppt(id) {
+  const a = allAppts.find(x=>x.id===id);
+  if (!a) return;
+  document.getElementById('editName').value  = a.customer_name||'';
+  document.getElementById('editPhone').value = a.customer_phone||'';
+  document.getElementById('editDate').value  = a.appointment_date||'';
+  document.getElementById('editTime').value  = a.appointment_time||'';
+  document.getElementById('editNotes').value = a.notes||'';
+  document.getElementById('editId').value    = id;
+  document.getElementById('editModal').classList.add('open');
+}
+async function saveAppointment() {
+  const id = document.getElementById('editId').value;
+  const data = {
+    customer_name:   document.getElementById('editName').value,
+    customer_phone:  document.getElementById('editPhone').value,
+    appointment_date:document.getElementById('editDate').value,
+    appointment_time:document.getElementById('editTime').value,
+    notes:           document.getElementById('editNotes').value,
+  };
+  try {
+    await api.put(`/api/appointments/${id}`, data);
+    closeModal();
+    showAlert('Appointment updated!');
+    renderAppointments();
+  } catch(e) { showAlert(e.message,'e'); }
+}
+async function deleteAppt(id) {
+  confirmDeleteAll('','Delete this appointment?','',async()=>{
+    await api.delete(`/api/appointments/${id}`);
+    document.getElementById(`appt-${id}`)?.remove();
+    showAlert('Appointment deleted');
+  });
+}
+async function bulkDeleteAppts() {
+  const ids=[...selectedAppts];
+  confirmDeleteAll('',`Delete ${ids.length} appointments?`,'',async()=>{
+    await api.delete('/api/appointments/bulk',{ids});
+    showAlert(`${ids.length} deleted`); renderAppointments();
+  });
+}
+async function deleteAllAppts() {
+  await api.delete('/api/appointments/all');
+  showAlert('All appointments deleted'); renderAppointments();
+}
+
+// ── CUSTOMERS PAGE ────────────────────────────────────────────────────────────
+async function renderCustomers() {
+  const data = await api.get('/api/customers');
+  allCusts   = data.customers || [];
+  selectedCusts.clear();
+
+  document.getElementById('content').innerHTML = `
+<!-- Upload panel -->
+<div class="panel" style="margin-bottom:1.25rem">
+  <div class="panel-head">
+    <div>
+      <div class="panel-title">📤 Excel / CSV Upload</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:.2rem">Upload .xlsx or .csv file to add customers in bulk</div>
+    </div>
+    <a href="/api/customers/template" download="customers_template.csv">
+      <button class="btn btn-ghost btn-sm">⬇ Download Template</button>
+    </a>
+  </div>
+  <div class="panel-body">
+    <div id="uploadZone" onclick="document.getElementById('fileInput').click()"
+      style="border:2px dashed var(--border);border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:border-color .2s"
+      ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+      ondragleave="this.style.borderColor='var(--border)'"
+      ondrop="handleDrop(event)">
+      <div style="font-size:2.5rem;margin-bottom:.75rem">📊</div>
+      <div style="font-weight:600;margin-bottom:.35rem">Drop your Excel or CSV file here</div>
+      <div style="font-size:.78rem;color:var(--muted)">or click to browse • .xlsx, .xls, .csv supported</div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="uploadFile(this.files[0])">
+    </div>
+
+    <div id="uploadResult" style="display:none;margin-top:1rem"></div>
+
+    <div style="margin-top:.875rem;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:10px;padding:.875rem;font-size:.78rem;color:var(--muted2)">
+      <strong style="color:var(--blue)">Excel format:</strong>
+      Column A = Phone number &nbsp;|&nbsp; Column B = Name (optional)<br>
+      Accepted headers: <code>phone, mobile, number, name, customer</code> (case-insensitive)<br>
+      Phone formats: <code>9377050972</code> or <code>+919377050972</code> or <code>09377050972</code>
+    </div>
+  </div>
+</div>
+
+<!-- Customers table -->
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-title">👥 All Customers (${allCusts.length})</div>
+    <div class="input-row">
+      <input class="input" id="newPhone" placeholder="+91XXXXXXXXXX" style="min-width:170px">
+      <input class="input" id="newName"  placeholder="Name (optional)" style="min-width:160px">
+      <button class="btn btn-primary btn-sm" onclick="addCustomer()">+ Add One</button>
+      <button class="btn btn-green btn-sm" onclick="startCampaignFromCustomers()">▶ Call All</button>
+      <button class="btn btn-danger btn-sm" id="bulkDelCustBtn" style="display:none" onclick="bulkDeleteCusts()">🗑 Delete Selected</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteAll('','Delete ALL customers?','',deleteAllCusts)">🗑 Delete All</button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr>
+      <th><input type="checkbox" class="cb" onchange="toggleAllCusts(this.checked)"></th>
+      <th>Name</th><th>Phone</th><th>Status</th><th>Last Called</th><th>Added</th><th>Action</th>
+    </tr></thead>
+    <tbody>
+      ${allCusts.length ? allCusts.map(c=>`
+      <tr id="cust-${c.id}">
+        <td><input type="checkbox" class="cb" onchange="toggleCust(${c.id},this.checked)"></td>
+        <td style="font-weight:500">${c.name||'—'}</td>
+        <td style="font-family:monospace;font-size:.78rem">${c.phone||'—'}</td>
+        <td><span class="badge ${c.status==='called'?'badge-green':c.status==='failed'?'badge-red':'badge-gray'}">${c.status||'pending'}</span></td>
+        <td style="color:var(--muted2);font-size:.75rem">${c.last_called_at ? formatDT(c.last_called_at) : '—'}</td>
+        <td style="color:var(--muted2);font-size:.75rem">${formatDT(c.created_at)}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteCust(${c.id})">🗑</button></td>
+      </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><div class="empty-icon">👥</div>No customers yet. Upload an Excel file above!</div></td></tr>'}
+    </tbody>
+  </table>
+  </div>
+</div>`;
+}
+
+// ── Upload handlers ────────────────────────────────────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').style.borderColor = 'var(--border)';
+  const file = e.dataTransfer.files[0];
+  if (file) uploadFile(file);
+}
+
+async function uploadFile(file) {
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['xlsx','xls','csv'].includes(ext)) {
+    showUploadResult('error', `Invalid file type: .${ext}. Use .xlsx, .xls or .csv`);
+    return;
+  }
+
+  showUploadResult('loading', `⏳ Reading ${file.name} (${(file.size/1024).toFixed(1)} KB)...`);
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const r = await fetch('/api/customers/upload', { method:'POST', body:formData });
+    const d = await r.json();
+
+    if (!d.ok) {
+      showUploadResult('error', d.error || 'Upload failed');
+      return;
+    }
+
+    const lines = [
+      `✅ <strong>${d.added}</strong> customers added`,
+      d.skipped  ? `⏭ <strong>${d.skipped}</strong> skipped (already exist)` : '',
+      d.errors   ? `⚠️ <strong>${d.errors}</strong> invalid rows` : '',
+      `📊 Total rows processed: ${d.total_rows}`,
+    ].filter(Boolean);
+
+    if (d.error_details && d.error_details.length > 0) {
+      lines.push(`<div style="margin-top:.5rem;font-size:.72rem;opacity:.7">${d.error_details.join('<br>')}</div>`);
+    }
+
+    showUploadResult(d.added > 0 ? 'success' : 'warning', lines.join('<br>'));
+
+    if (d.added > 0) {
+      setTimeout(() => renderCustomers(), 800);
+    }
+  } catch(e) {
+    showUploadResult('error', 'Upload failed: ' + e.message);
+  }
+}
+
+function showUploadResult(type, html) {
+  const el = document.getElementById('uploadResult');
+  if (!el) return;
+  const colors = {
+    success: 'rgba(34,197,94,.1)',
+    error:   'rgba(239,68,68,.1)',
+    warning: 'rgba(234,179,8,.1)',
+    loading: 'rgba(59,130,246,.1)',
+  };
+  const borders = {
+    success: 'rgba(34,197,94,.2)',
+    error:   'rgba(239,68,68,.2)',
+    warning: 'rgba(234,179,8,.2)',
+    loading: 'rgba(59,130,246,.2)',
+  };
+  el.style.cssText = `display:block;background:${colors[type]};border:1px solid ${borders[type]};border-radius:10px;padding:.875rem 1rem;font-size:.82rem;line-height:1.7`;
+  el.innerHTML = html;
+}
+
+async function startCampaignFromCustomers() {
+  try {
+    await api.post('/outbound/start-campaign', {limit:500});
+    showAlert(`Campaign started! Calling ${allCusts.length} customers.`);
+  } catch(e) { showAlert(e.message,'e'); }
+}
+
+function toggleAllCusts(checked) {
+  document.querySelectorAll('[id^="cust-"] input[type=checkbox]').forEach(cb=>{
+    cb.checked=checked;
+    const id=parseInt(cb.closest('tr').id.replace('cust-',''));
+    checked?selectedCusts.add(id):selectedCusts.delete(id);
+  });
+  document.getElementById('bulkDelCustBtn').style.display=selectedCusts.size?'inline-flex':'none';
+}
+function toggleCust(id,checked){
+  checked?selectedCusts.add(id):selectedCusts.delete(id);
+  document.getElementById('bulkDelCustBtn').style.display=selectedCusts.size?'inline-flex':'none';
+}
+async function addCustomer() {
+  const phone = document.getElementById('newPhone').value.trim();
+  if (!phone) { showAlert('Enter phone number','e'); return; }
+  try {
+    await api.post('/api/customers',{phone, name:document.getElementById('newName').value.trim()});
+    showAlert('Customer added!'); renderCustomers();
+  } catch(e) { showAlert(e.message,'e'); }
+}
+async function deleteCust(id) {
+  confirmDeleteAll('','Delete this customer?','',async()=>{
+    await api.delete(`/api/customers/${id}`);
+    document.getElementById(`cust-${id}`)?.remove();
+    showAlert('Customer deleted');
+  });
+}
+async function bulkDeleteCusts() {
+  const ids=[...selectedCusts];
+  confirmDeleteAll('',`Delete ${ids.length} customers?`,'',async()=>{
+    await api.delete('/api/customers/bulk',{ids});
+    showAlert(`${ids.length} deleted`); renderCustomers();
+  });
+}
+async function deleteAllCusts() {
+  await api.delete('/api/customers/all');
+  showAlert('All customers deleted'); renderCustomers();
+}
+
+// ── PRODUCTS PAGE ─────────────────────────────────────────────────────────────
+const CATEGORIES = [
+  {key:'school',  label:'સ્કૂલ બૅગ'},
+  {key:'college', label:'કૉલેજ બૅગ'},
+  {key:'travel',  label:'ટ્રાવેલ બૅગ'},
+  {key:'laptop',  label:'લૅપટૉપ બૅગ'},
+  {key:'hand',    label:'હૅન્ડ બૅગ'},
+  {key:'back',    label:'બૅકપૅક'},
+];
+
+let allProducts = [];
+let editProductId = null;
+
+async function renderProducts() {
+  const data = await api.get('/api/products');
+  allProducts = data.products || [];
+
+  // Group by category
+  const grouped = {};
+  CATEGORIES.forEach(c => { grouped[c.key] = []; });
+  allProducts.forEach(p => {
+    if (!grouped[p.category]) grouped[p.category] = [];
+    grouped[p.category].push(p);
+  });
+
+  const availCount = allProducts.filter(p => p.is_available && p.stock_qty > 0).length;
+
+  document.getElementById('content').innerHTML = `
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+  <div>
+    <div style="font-size:1rem;font-weight:600;color:var(--text)">🛍️ Product Inventory</div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.2rem">${availCount} of ${allProducts.length} products available to agent</div>
+  </div>
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+    <button class="btn btn-green btn-sm" onclick="regenAudio()">🔊 Regenerate Agent Audio</button>
+    <button class="btn btn-primary btn-sm" onclick="openAddProduct()">+ Add Product</button>
+  </div>
+</div>
+
+<div style="background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);border-radius:10px;padding:.875rem 1rem;margin-bottom:1.25rem;font-size:.82rem;color:var(--muted2)">
+  💡 <strong style="color:var(--accent)">How it works:</strong>
+  When a customer asks about a bag, Priya checks the database and only mentions products that are <strong>Available ✓</strong> with stock.
+  Toggle availability or set stock to 0 to hide a product from the agent.
+</div>
+
+${CATEGORIES.map(cat => {
+  const prods = grouped[cat.key] || [];
+  const avail = prods.filter(p=>p.is_available && p.stock_qty > 0).length;
+  return `
+<div class="panel" style="margin-bottom:1rem">
+  <div class="panel-head">
+    <div>
+      <div class="panel-title">${cat.label}</div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:.15rem">${avail}/${prods.length} available</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openAddProduct('${cat.key}')">+ Add</button>
+  </div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr>
+      <th>Product Name (Gujarati)</th><th>Brand</th><th>Price</th>
+      <th>Stock</th><th>Discount</th><th>Offer Text</th><th>Available</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+      ${prods.length ? prods.map(p => `
+      <tr id="prod-${p.id}" style="opacity:${p.is_available && p.stock_qty > 0 ? '1' : '.5'}">
+        <td style="font-weight:500">${p.name_gujarati}</td>
+        <td style="color:var(--muted2)">${p.brand}</td>
+        <td>
+          <span style="font-weight:600;color:var(--accent)">₹${p.price}</span>
+          ${p.discount_percent > 0 ? `<span style="font-size:.7rem;color:var(--green);margin-left:4px">-${p.discount_percent}%</span>` : ''}
+        </td>
+        <td>
+          <input type="number" value="${p.stock_qty}" min="0" style="width:60px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px 6px;color:var(--text);font-size:.78rem;text-align:center"
+            onchange="updateStock(${p.id}, this.value)">
+        </td>
+        <td style="color:var(--muted2)">${p.discount_percent > 0 ? p.discount_percent+'%' : '—'}</td>
+        <td style="font-size:.75rem;color:var(--muted2)">${p.offer_text || '—'}</td>
+        <td>
+          <label class="toggle" style="transform:scale(.85)">
+            <input type="checkbox" ${p.is_available ? 'checked' : ''} onchange="toggleProduct(${p.id}, this.checked)">
+            <span class="slider"></span>
+          </label>
+        </td>
+        <td style="display:flex;gap:.3rem">
+          <button class="btn btn-ghost btn-sm" onclick="openEditProduct(${p.id})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑</button>
+        </td>
+      </tr>`).join('') :
+      `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1rem">No products. <button class="btn btn-ghost btn-sm" onclick="openAddProduct('${cat.key}')">Add one</button></td></tr>`}
+    </tbody>
+  </table>
+  </div>
+</div>`;}).join('')}
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal" style="width:520px">
+    <h3 id="productModalTitle">Add Product</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1rem 0 1.5rem">
+      <div>
+        <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem">Category</label>
+        <select class="input" id="pCat" style="width:100%">
+          ${CATEGORIES.map(c=>`<option value="${c.key}">${c.label}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem">Brand</label>
+        <input class="input" id="pBrand" placeholder="e.g. Wildcraft" style="width:100%">
+      </div>
+      <div style="grid-column:1/-1">
+        <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem">Product Name (Gujarati)</label>
+        <input class="input" id="pNameGuj" placeholder="e.g. વાઈલ્ડક્રાફ્ટ સ્કૂલ બૅગ" style="width:100%">
+      </div>
+      <div>
+        <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem">Price (₹)</label>
+        <input class="input" id="pPrice" type="number" placeholder="700" style="width:100%">
+      </div>
+      <div>
+        <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem">Stock Quantity</label>
+        <input class="input" id="pStock" type="number" placeholder="10" value="10" style="width:100%">
+      </div>
+      <div>
+        <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem">Discount %</label>
+        <input class="input" id="pDiscount" type="number" placeholder="0" value="0" min="0" max="100" style="width:100%">
+      </div>
+      <div>
+        <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem">Offer Text (Gujarati)</label>
+        <input class="input" id="pOffer" placeholder="e.g. ફ્રી ડિલિવરી" style="width:100%">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeProductModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>`;
+}
+
+async function toggleProduct(id, available) {
+  await api.post(`/api/products/\${id}/toggle`, {is_available: available ? 1 : 0});
+  const row = document.getElementById(`prod-\${id}`);
+  if (row) row.style.opacity = available ? '1' : '0.5';
+  showAlert(available ? 'Product enabled for agent' : 'Product hidden from agent');
+}
+
+async function updateStock(id, qty) {
+  await api.put(`/api/products/\${id}`, {stock_qty: parseInt(qty)});
+  const row = document.getElementById(`prod-\${id}`);
+  if (row) row.style.opacity = parseInt(qty) > 0 ? '1' : '0.5';
+}
+
+async function deleteProduct(id) {
+  confirmDeleteAll('','Delete this product?','Agent will no longer mention it.',async()=>{
+    await api.delete(`/api/products/\${id}`);
+    showAlert('Product deleted'); renderProducts();
+  });
+}
+
+function openAddProduct(cat='school') {
+  editProductId = null;
+  document.getElementById('productModalTitle').textContent = 'Add Product';
+  document.getElementById('pCat').value = cat;
+  document.getElementById('pBrand').value = '';
+  document.getElementById('pNameGuj').value = '';
+  document.getElementById('pPrice').value = '';
+  document.getElementById('pStock').value = '10';
+  document.getElementById('pDiscount').value = '0';
+  document.getElementById('pOffer').value = '';
+  document.getElementById('productModal').classList.add('open');
+}
+
+function openEditProduct(id) {
+  const p = allProducts.find(x=>x.id===id);
+  if (!p) return;
+  editProductId = id;
+  document.getElementById('productModalTitle').textContent = 'Edit Product';
+  document.getElementById('pCat').value      = p.category;
+  document.getElementById('pBrand').value    = p.brand;
+  document.getElementById('pNameGuj').value  = p.name_gujarati;
+  document.getElementById('pPrice').value    = p.price;
+  document.getElementById('pStock').value    = p.stock_qty;
+  document.getElementById('pDiscount').value = p.discount_percent;
+  document.getElementById('pOffer').value    = p.offer_text||'';
+  document.getElementById('productModal').classList.add('open');
+}
+
+async function saveProduct() {
+  const data = {
+    category:         document.getElementById('pCat').value,
+    brand:            document.getElementById('pBrand').value.trim(),
+    name_gujarati:    document.getElementById('pNameGuj').value.trim(),
+    price:            parseInt(document.getElementById('pPrice').value),
+    stock_qty:        parseInt(document.getElementById('pStock').value)||10,
+    discount_percent: parseInt(document.getElementById('pDiscount').value)||0,
+    offer_text:       document.getElementById('pOffer').value.trim(),
+    is_available:     1,
+  };
+  if (!data.brand || !data.name_gujarati || !data.price) {
+    showAlert('Fill brand, name and price','e'); return;
+  }
+  try {
+    if (editProductId) {
+      await api.put(`/api/products/${editProductId}`, data);
+      showAlert('Product updated!');
+    } else {
+      await api.post('/api/products', data);
+      showAlert('Product added!');
+    }
+    closeProductModal();
+    renderProducts();
+  } catch(e) { showAlert(e.message,'e'); }
+}
+
+function closeProductModal() {
+  document.getElementById('productModal')?.classList.remove('open');
+}
+
+async function regenAudio() {
+  showAlert('Regenerating agent audio...');
+  try {
+    const r = await api.post('/api/products/regenerate-audio', {});
+    showAlert(r.message || 'Audio regenerated! Agent will use new product info.');
+  } catch(e) { showAlert('Regen failed: '+e.message,'e'); }
+}
+
+// ── SETTINGS PAGE ─────────────────────────────────────────────────────────────
+async function renderSettings() {
+  const s = await api.get('/api/settings');
+  document.getElementById('content').innerHTML = `
+<div class="panel">
+  <div class="panel-head"><div class="panel-title">⚙️ Agent Settings</div>
+    <button class="btn btn-primary btn-sm" onclick="saveSettings()">💾 Save</button>
+  </div>
+  <div class="panel-body">
+    <div class="settings-section">
+      <div class="settings-row">
+        <div><div class="settings-label">AI Calling Agent</div><div class="settings-desc">Enable or disable the calling agent</div></div>
+        <label class="toggle"><input type="checkbox" id="agentEnabled" ${s.agent_enabled?'checked':''}><span class="slider"></span></label>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Appointment Booking</div><div class="settings-desc">Allow agent to book appointments</div></div>
+        <label class="toggle"><input type="checkbox" id="apptEnabled" ${s.appointments_enabled?'checked':''}><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div style="margin-top:1.25rem">
+      <div style="font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem">Greeting Message</div>
+      <textarea class="input" id="greetingText" rows="3" style="width:100%;resize:vertical">${s.greeting_text||''}</textarea>
+    </div>
+    <div style="margin-top:1rem">
+      <div style="font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem">Intro / Pitch Message</div>
+      <textarea class="input" id="introText" rows="3" style="width:100%;resize:vertical">${s.intro_text||''}</textarea>
+    </div>
+  </div>
+</div>`;
+}
+
+async function saveSettings() {
+  const data = {
+    agent_enabled:        document.getElementById('agentEnabled').checked,
+    appointments_enabled: document.getElementById('apptEnabled').checked,
+    greeting_text:        document.getElementById('greetingText').value,
+    intro_text:           document.getElementById('introText').value,
+  };
+  try { await api.post('/api/settings',data); showAlert('Settings saved!'); }
+  catch(e) { showAlert(e.message,'e'); }
+}
+
+// ── VOICE SETTINGS PAGE ───────────────────────────────────────────────────────
+async function renderVoice() {
+  const s = await api.get('/api/settings');
+  document.getElementById('content').innerHTML = `
+<div class="panel">
+  <div class="panel-head"><div class="panel-title">🔊 Voice Settings (Google TTS)</div>
+    <button class="btn btn-primary btn-sm" onclick="saveVoice()">💾 Save</button>
+  </div>
+  <div class="panel-body" style="max-width:520px">
+    <div style="margin-bottom:1.25rem">
+      <label style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Voice Name</label>
+      <select class="input" id="voiceName" style="width:100%">
+        <option value="gu-IN-Wavenet-A" ${s.voice_name==='gu-IN-Wavenet-A'?'selected':''}>gu-IN-Wavenet-A — Female Gujarati (Recommended)</option>
+        <option value="gu-IN-Wavenet-B" ${s.voice_name==='gu-IN-Wavenet-B'?'selected':''}>gu-IN-Wavenet-B — Male Gujarati</option>
+        <option value="gu-IN-Standard-A" ${s.voice_name==='gu-IN-Standard-A'?'selected':''}>gu-IN-Standard-A — Female Basic</option>
+        <option value="gu-IN-Standard-B" ${s.voice_name==='gu-IN-Standard-B'?'selected':''}>gu-IN-Standard-B — Male Basic</option>
+        <option value="hi-IN-Wavenet-A" ${s.voice_name==='hi-IN-Wavenet-A'?'selected':''}>hi-IN-Wavenet-A — Female Hindi</option>
+        <option value="hi-IN-Wavenet-B" ${s.voice_name==='hi-IN-Wavenet-B'?'selected':''}>hi-IN-Wavenet-B — Male Hindi</option>
+      </select>
+    </div>
+    <div style="margin-bottom:1.25rem">
+      <label style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Language</label>
+      <select class="input" id="voiceLang" style="width:100%">
+        <option value="gu-IN" ${s.language==='gu-IN'?'selected':''}>Gujarati (gu-IN)</option>
+        <option value="hi-IN" ${s.language==='hi-IN'?'selected':''}>Hindi (hi-IN)</option>
+        <option value="en-IN" ${s.language==='en-IN'?'selected':''}>English India (en-IN)</option>
+      </select>
+    </div>
+    <div style="margin-bottom:1.25rem">
+      <label style="display:block;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">
+        Speaking Rate: <span id="rateVal">${s.speaking_rate||0.9}</span>x
+      </label>
+      <input type="range" id="speakingRate" min="0.5" max="1.5" step="0.05" value="${s.speaking_rate||0.9}"
+        oninput="document.getElementById('rateVal').textContent=this.value"
+        style="width:100%;accent-color:var(--accent)">
+      <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:.25rem"><span>Slow 0.5x</span><span>Normal 1.0x</span><span>Fast 1.5x</span></div>
+    </div>
+    <div style="background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.15);border-radius:10px;padding:1rem;font-size:.8rem;color:var(--muted2)">
+      ℹ️ Voice changes apply to new calls. Delete <code>static/audio/cache/</code> files and restart server to apply to cached phrases.
+    </div>
+  </div>
+</div>`;
+}
+
+async function saveVoice() {
+  const data = {
+    voice_name:    document.getElementById('voiceName').value,
+    language:      document.getElementById('voiceLang').value,
+    speaking_rate: parseFloat(document.getElementById('speakingRate').value),
+  };
+  try { await api.post('/api/settings',data); showAlert('Voice settings saved!'); }
+  catch(e) { showAlert(e.message,'e'); }
+}
+
+// ── DATA MANAGEMENT PAGE ──────────────────────────────────────────────────────
+function renderData() {
+  document.getElementById('content').innerHTML = `
+<div class="panel">
+  <div class="panel-head"><div class="panel-title">🗑️ Data Management</div></div>
+  <div class="panel-body">
+    <div class="danger-zone">
+      <h3>⚠️ Delete All Data</h3>
+      <div class="danger-grid">
+        <button class="btn btn-danger" onclick="confirmDeleteAll('','Delete ALL calls?','This cannot be undone.',deleteAllCalls)">🗑 Delete All Calls</button>
+        <button class="btn btn-danger" onclick="confirmDeleteAll('','Delete ALL conversations?','This cannot be undone.',deleteAllConvs)">🗑 Delete All Conversations</button>
+        <button class="btn btn-danger" onclick="confirmDeleteAll('','Delete ALL appointments?','This cannot be undone.',deleteAllAppts)">🗑 Delete All Appointments</button>
+        <button class="btn btn-danger" onclick="confirmDeleteAll('','Delete ALL customers?','This cannot be undone.',deleteAllCusts)">🗑 Delete All Customers</button>
+      </div>
+      <div style="margin-top:.75rem">
+        <button class="btn btn-danger" style="background:rgba(239,68,68,.2);width:100%" onclick="confirmDeleteAll('','DELETE EVERYTHING?','This will delete ALL data permanently.',deleteEverything)">⚠️ Delete ALL Data (Nuclear Option)</button>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+      <div style="font-size:.875rem;font-weight:600;margin-bottom:1rem">🗓️ Delete by Date Range</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:.75rem;align-items:end">
+        <div>
+          <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:.35rem">Data Type</label>
+          <select class="input" id="rangeTable" style="width:100%">
+            <option value="calls">Calls</option>
+            <option value="appointments">Appointments</option>
+            <option value="conversations">Conversations</option>
+            <option value="customers">Customers</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:.35rem">From Date</label>
+          <input type="date" class="input" id="rangeStart" style="width:100%">
+        </div>
+        <div>
+          <label style="font-size:.75rem;color:var(--muted);display:block;margin-bottom:.35rem">To Date</label>
+          <input type="date" class="input" id="rangeEnd" style="width:100%">
+        </div>
+        <button class="btn btn-danger" onclick="deleteByRange()">Delete Range</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+async function deleteEverything() {
+  await Promise.all([
+    api.delete('/api/calls/all'),
+    api.delete('/api/conversations/all'),
+    api.delete('/api/appointments/all'),
+    api.delete('/api/customers/all'),
+  ]);
+  showAlert('All data deleted');
+}
+
+async function deleteByRange() {
+  const table = document.getElementById('rangeTable').value;
+  const start = document.getElementById('rangeStart').value;
+  const end   = document.getElementById('rangeEnd').value;
+  if (!start || !end) { showAlert('Select start and end date','e'); return; }
+  confirmDeleteAll('',`Delete ${table} from ${start} to ${end}?`, '',async()=>{
+    const r = await api.delete('/api/delete-range',{table,start,end});
+    showAlert(`${r.deleted} records deleted`);
+  });
+}
+
+// ── Modal helpers ─────────────────────────────────────────────────────────────
+let _confirmCb = null;
+function confirmDeleteAll(title, msg, sub, cb) {
+  _confirmCb = cb;
+  document.getElementById('confirmTitle').textContent = title || 'Confirm Delete';
+  document.getElementById('confirmMsg').textContent   = (msg||'Are you sure?') + (sub?' '+sub:'');
+  document.getElementById('confirmModal').classList.add('open');
+  document.getElementById('confirmBtn').onclick = async () => {
+    closeModal();
+    try { await _confirmCb(); }
+    catch(e) { showAlert(e.message,'e'); }
+  };
+}
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('open');
+  document.getElementById('editModal').classList.remove('open');
+  document.getElementById('productModal')?.classList.remove('open');
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function statusBadge(s) {
+  const m={completed:'badge-green',ringing:'badge-blue',answered:'badge-blue',
+           failed:'badge-red','no-answer':'badge-gray',voicemail:'badge-gray',busy:'badge-gray'};
+  return m[s]||'badge-gray';
+}
+function formatDT(dt) {
+  if (!dt) return '—';
+  try {
+    const d = new Date(dt.replace(' ','T'));
+    return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) + ' ' +
+           d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+  } catch { return dt.slice(0,16); }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderDashboard();
+setInterval(()=>{ if(currentPage==='dashboard') renderDashboard(); }, 30000);
+</script>
+</body>
+</html>
