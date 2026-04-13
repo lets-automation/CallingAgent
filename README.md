@@ -39,7 +39,7 @@ ai_calling_agent/
 ├── app.py                      # Main Flask server
 ├── config.py                   # All config + product catalog
 ├── database.py                 # SQLite DB layer
-├── make_test_call.py           # Test script to call your number
+├── call.py           # Test script to call your number
 ├── requirements.txt
 ├── .env.example
 │
@@ -63,7 +63,7 @@ ai_calling_agent/
 ### 1. Install dependencies
 
 ```bash
-cd ai_calling_agent
+cd calling_agent
 pip install -r requirements.txt
 ```
 
@@ -107,7 +107,7 @@ In Twilio Console → Phone Numbers → your number:
 ### 6. Make a test call
 
 ```bash
-python make_test_call.py --phone +91xxxxxxxxxx
+python call.py --phone +91xxxxxxxxxx
 ```
 
 ---
@@ -168,7 +168,7 @@ curl "http://localhost:5000/outbound/appointments?date=2024-12-25"
 
 ```
 [GREETING]
-"નમસ્તે, હું Raj Bag Store માંથી બોલું છું..."
+"નમસ્તે, હું shree Bag Store માંથી બોલું છું..."
           │
           ├── Negative ("ના", "busy") → Polite farewell → Hang up
           │
